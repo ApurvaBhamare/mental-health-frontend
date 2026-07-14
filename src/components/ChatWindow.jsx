@@ -1,4 +1,4 @@
-import MessageBubble from "./MessageBubble";
+import MessageBubble from "./ChatBubble";
 
 export default function ChatWindow({
 messages,

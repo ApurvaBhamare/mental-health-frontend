@@ -1,5 +1,11 @@
-export default function Sidebar({ chatTitles, userName }) {
 
+import { useNavigate } from "react-router-dom";
+
+export default function Sidebar({
+  chatTitles,
+  userName,
+  setPage
+}) {
   return (
 
     <div style={styles.sidebar}>
@@ -62,6 +68,21 @@ export default function Sidebar({ chatTitles, userName }) {
       {/* Buttons Bottom */}
 
       <div>
+
+        <button
+  style={styles.moodBtn}
+  onClick={() => navigate("/dashboard")}
+>
+  📊 Dashboard
+</button>
+
+
+<button
+  style={styles.moodBtn}
+  onClick={() => setPage("mood")}
+>
+  📈 Mood History
+</button>
 
         <button
           style={styles.newChatBtn}
@@ -174,6 +195,17 @@ const styles = {
     color: "white",
     fontWeight: "bold",
     cursor: "pointer"
-  }
+  },
+  moodBtn: {
+  width: "100%",
+  padding: "12px",
+  border: "none",
+  borderRadius: "12px",
+  background: "#8b5cf6",
+  color: "white",
+  fontWeight: "bold",
+  cursor: "pointer",
+  marginBottom: "10px"
+},
 
 };

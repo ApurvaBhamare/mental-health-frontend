@@ -4,6 +4,11 @@ import { sendMessage } from "./api/chat";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Sidebar from "./components/Sidebar";
+import MoodChart from "./components/MoodChart";
+import { getMoodHistory } from "./api/mood";
+import Dashboard from "./pages/Dashboard";
+
+
 
 export default function App() {
 
@@ -13,7 +18,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
-
+  const [moods,setMoods]=useState([]);
 
 
 
@@ -46,7 +51,11 @@ useEffect(() => {
 }, []);
 
 
-  
+  useEffect(() => {
+
+  loadMoods();
+
+}, []);
 
   useEffect(() => {
     localStorage.setItem(
@@ -78,62 +87,76 @@ useEffect(() => {
 
   }, [messages, loading]);
 
-  const handleSend = async () => {
+
+const loadMoods = async () => {
+
+  const data = await getMoodHistory();
+
+  setMoods(data);
+
+};  
 
 
-    if (!message.trim()) return;
 
-    const userMessage = {
-      sender: "user",
-      text: message,
-      time: new Date().toLocaleTimeString()
-    };
+ 
+const handleSend = async () => {
+
+  if (!message.trim()) return;
+
+  const currentMessage = message;
+
+  const userMessage = {
+    sender: "user",
+    text: currentMessage,
+    time: new Date().toLocaleTimeString()
+  };
+
+  // Show user message immediately
+  setMessages(prev => [
+    ...prev,
+    userMessage
+  ]);
+
+  setMessage("");
+
+  try {
+
+    setLoading(true);
+
+    const data = await sendMessage(currentMessage);
 
     setMessages(prev => [
       ...prev,
-      userMessage
+      {
+        sender: "ai",
+        text: data.reply,
+        time: new Date().toLocaleTimeString()
+      }
     ]);
 
-    const currentMessage = message;
+    await loadMoods();
 
-    setMessage("");
+  } catch (err) {
 
-    try {
+    console.log(err);
 
-      setLoading(true);
+    setMessages(prev => [
+      ...prev,
+      {
+        sender: "ai",
+        text: "⚠️ Something went wrong.",
+        time: new Date().toLocaleTimeString()
+      }
+    ]);
 
-      const data =
-        await sendMessage(currentMessage);
-
-      setMessages(prev => [
-        ...prev,
-        {
-          sender: "ai",
-          text: data.reply,
-          time: new Date().toLocaleTimeString()
-        }
-      ]);
-      <div
-  style={{
-    fontSize: "10px",
-    marginTop: "5px",
-    opacity: 0.7,
-    textAlign: "right"
-  }}
->
-  {msg.time}
-</div>
-
-    } catch (err) {
-
-      console.log(err);
-
-    }
+  } finally {
 
     setLoading(false);
 
+  }
 
-  };
+};
+
 
   if (!isLoggedIn) {
 
@@ -224,20 +247,35 @@ useEffect(() => {
               >
 
                 <div
-                  style={{
-                    ...styles.bubble,
-                    background:
-                      msg.sender === "user"
-                        ? "#4facfe"
-                        : "#ffffff",
-                    color:
-                      msg.sender === "user"
-                        ? "#ffffff"
-                        : "#000000"
-                  }}
-                >
-                  {msg.text}
-                </div>
+  style={{
+    ...styles.bubble,
+    background:
+      msg.sender === "user"
+        ? "#4facfe"
+        : "#ffffff",
+    color:
+      msg.sender === "user"
+        ? "#ffffff"
+        : "#000000"
+  }}
+>
+
+  <div>
+    {msg.text}
+  </div>
+
+  <div
+    style={{
+      fontSize: "10px",
+      marginTop: "6px",
+      opacity: 0.7,
+      textAlign: "right"
+    }}
+  >
+    {msg.time}
+  </div>
+
+</div>
 
               </div>
 
@@ -382,3 +420,10 @@ const styles = {
   }
 
 };
+
+
+  
+
+
+
+
